@@ -197,12 +197,28 @@ int p5r_apply_manifest(const char *root, const char *blob_dir,
         char target[512];
         char directory[512];
 
+        snprintf(target, sizeof(target), "%s/%s", root, entry->path);
+
+        /*
+         * do_pull() skips downloading files whose content already matches
+         * the console, so an up-to-date local file satisfies this entry
+         * without a blob in the download folder.
+         */
+        if (p5r_file_exists(target)) {
+            char have_sha[65];
+            uint64_t have_size = 0;
+            if (p5r_sha256_file(target, have_sha, &have_size, NULL, 0) == 0 &&
+                strcmp(have_sha, entry->sha) == 0 &&
+                have_size == entry->size) {
+                continue;
+            }
+        }
+
         snprintf(source, sizeof(source), "%s/%s", blob_dir, entry->sha);
         if (!p5r_file_exists(source)) {
             seterr(err, errlen, "downloaded file is missing: %s", entry->path);
             return -1;
         }
-        snprintf(target, sizeof(target), "%s/%s", root, entry->path);
         parent_dir(target, directory, sizeof(directory));
         if (p5r_mkdir_p(directory) != 0) {
             seterr(err, errlen, "cannot create the folder for %s", entry->path);
