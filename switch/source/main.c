@@ -102,15 +102,15 @@ int main(int argc, char **argv)
     ui_printf("\n  Starting P5R Save Sync ...\n");
     ui_update();
 
-    if (R_FAILED(fsInitialize())) {
-        ui_error("Filesystem error", "fsInitialize() failed.",
-                 "Reboot the console and try again.");
-        ui_exit();
-        return 1;
-    }
-    if (R_FAILED(fsdevMountSdmc())) {
+    /*
+     * libnx initializes fs and mounts sdmc: as the default device at startup,
+     * so calling fsdevMountSdmc() unconditionally fails because the device is
+     * already present. Only mount it if it is really missing.
+     */
+    if (fsdevGetDeviceFileSystem("sdmc") == NULL &&
+        R_FAILED(fsdevMountSdmc())) {
         ui_error("SD card error", "The SD card could not be mounted.",
-                 "Insert the SD card and reboot.");
+                 "Insert the SD card and restart the app.");
         exit_code = 1;
         goto cleanup;
     }
@@ -172,8 +172,6 @@ cleanup:
     p5r_savefs_unmount(&savefs);
     p5r_http_exit();
     socketExit();
-    fsdevUnmountAll();
-    fsExit();
     ui_exit();
     return exit_code;
 }
