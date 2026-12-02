@@ -39,6 +39,8 @@ int p5r_savefs_locate(p5r_savefs *save, const p5r_config *config, char *err,
 
     memset(save, 0, sizeof(*save));
     snprintf(save->device, sizeof(save->device), "p5r");
+    /* fsdevMountSaveData() names the device "p5r"; stdio paths need "p5r:". */
+    snprintf(save->root, sizeof(save->root), "%s:", save->device);
 
     have_uid = parse_uid(config->uid_hex, &wanted_uid);
     if (have_uid < 0) {
@@ -119,7 +121,7 @@ void p5r_savefs_unmount(p5r_savefs *save)
 
 const char *p5r_savefs_root(const p5r_savefs *save)
 {
-    return save->device;
+    return save->root;
 }
 
 void p5r_savefs_uid_string(const p5r_savefs *save, char out[33])

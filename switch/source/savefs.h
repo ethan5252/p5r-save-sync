@@ -11,6 +11,7 @@ typedef struct {
     uint64_t title_id;
     AccountUid uid;
     char device[16];
+    char root[17];
     int mounted;
 } p5r_savefs;
 
