@@ -1,0 +1,18 @@
+# Template for a systemd user unit. `p5r-sync install-service` writes a copy
+# with the real paths and installs it under ~/.config/systemd/user/.
+[Unit]
+Description=Persona 5 Royal save sync companion
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Replace /path/to/pc with the checkout's pc/ folder (the one containing p5r-sync).
+ExecStart=/usr/bin/python3 /path/to/pc/p5r-sync daemon
+WorkingDirectory=/path/to/pc
+Environment=PYTHONPATH=/path/to/pc
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "p5r-sync"
+version = "1.0.0"
+description = "Sync Persona 5 Royal saves between a PC and a Nintendo Switch"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+p5r-sync = "p5r_sync.cli:main"
+
+[tool.setuptools]
+packages = ["p5r_sync"]
